@@ -17,6 +17,7 @@ interface LiveStreamSectionProps {
 }
 
 export interface LiveStreamSectionRef {
+  focus: () => void;
   setInputValue: (value: string) => void;
 }
 
@@ -36,6 +37,7 @@ export const LiveStreamSection = forwardRef<LiveStreamSectionRef, LiveStreamSect
     };
 
     useImperativeHandle(ref, () => ({
+      focus: () => inputRef.current?.focus(),
       setInputValue: (value: string) => {
         setM3uUrl(value);
         onChanged();

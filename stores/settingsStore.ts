@@ -103,7 +103,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       processedApiBaseUrl = processedApiBaseUrl.slice(0, -1);
     }
 
-    if (!/^https?:\/\//i.test(processedApiBaseUrl)) {
+    if (processedApiBaseUrl && !/^https?:\/\//i.test(processedApiBaseUrl)) {
       const hostPart = processedApiBaseUrl.split("/")[0];
       // Simple check for IP address format.
       const isIpAddress = /^((\d{1,3}\.){3}\d{1,3})(:\d+)?$/.test(hostPart);

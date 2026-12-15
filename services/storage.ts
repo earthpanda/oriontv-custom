@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { api, PlayRecord as ApiPlayRecord, Favorite as ApiFavorite } from "./api";
 import { storageConfig } from "./storageConfig";
 import Logger from '@/utils/Logger';
+import { NativeModules, Platform } from "react-native";
 
 const logger = Logger.withTag('Storage');
 
@@ -254,6 +255,7 @@ export class PlayRecordManager {
       const allRecords = await this.getAll();
       delete allRecords[key];
       await AsyncStorage.setItem(STORAGE_KEYS.PLAY_RECORDS, JSON.stringify(allRecords));
+      if (Platform.OS === "android") NativeModules.OrionAppUpdate?.refreshPersonalContent();
     } else {
       await api.deletePlayRecord(key);
     }
@@ -264,6 +266,7 @@ export class PlayRecordManager {
 
     if (this.getStorageType() === "localstorage") {
       await AsyncStorage.removeItem(STORAGE_KEYS.PLAY_RECORDS);
+      if (Platform.OS === "android") NativeModules.OrionAppUpdate?.refreshPersonalContent();
     } else {
       await api.deletePlayRecord();
     }

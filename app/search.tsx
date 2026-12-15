@@ -10,7 +10,7 @@ import { StyledButton } from "@/components/StyledButton";
 import { useRemoteControlStore } from "@/stores/remoteControlStore";
 import { RemoteControlModal } from "@/components/RemoteControlModal";
 import { useSettingsStore } from "@/stores/settingsStore";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Colors } from "@/constants/Colors";
 import CustomScrollView from "@/components/CustomScrollView";
 import { useResponsiveLayout } from "@/hooks/useResponsiveLayout";
@@ -30,8 +30,14 @@ export default function SearchScreen() {
   const textInputRef = useRef<TextInput>(null);
   const [isInputFocused, setIsInputFocused] = useState(false);
   const { showModal: showRemoteModal, lastMessage, targetPage, clearMessage } = useRemoteControlStore();
-  const { remoteInputEnabled } = useSettingsStore();
+  const { remoteInputEnabled, apiBaseUrl } = useSettingsStore();
   const router = useRouter();
+  const { entry, launch } = useLocalSearchParams<{ entry?: string; launch?: string }>();
+  useFocusEffect(React.useCallback(() => {
+    if (entry !== "catalog") return;
+    const frame = requestAnimationFrame(() => textInputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [entry, launch]));
 
   // 响应式布局配置
   const responsiveConfig = useResponsiveLayout();
@@ -58,6 +64,13 @@ export default function SearchScreen() {
   // }, []);
 
   const handleSearch = async (searchText?: string) => {
+    if (!apiBaseUrl.trim()) {
+      Alert.alert("请先配置点播", "", [
+        { text: "取消", style: "cancel" },
+        { text: "去配置", onPress: () => router.push({ pathname: "/settings", params: { section: "api" } }) },
+      ]);
+      return;
+    }
     const term = typeof searchText === "string" ? searchText : keyword;
     if (!term.trim()) {
       Keyboard.dismiss();

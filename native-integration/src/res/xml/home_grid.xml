@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<grid title="OrionTV">
+    <item id="lead" title="配置点播" actionId="configure" image="@drawable/home_lead" />
+    <item id="search" title="搜索影视" actionId="search" image="@drawable/home_search" showCaption="true" />
+    <item id="feature" title="直播" actionId="configure-live" image="@drawable/home_live" showCaption="true" />
+    <item id="rank-1" title="电影" actionId="films" group="影视分类" image="@drawable/home_movie" imageAsBackground="true" />
+    <item id="rank-2" title="热门剧集" actionId="popular" group="影视分类" image="@drawable/home_hot_tv" imageAsBackground="true" />
+    <item id="rank-3" title="豆瓣 Top250" actionId="top250" group="影视分类" image="@drawable/home_top250" imageAsBackground="true" />
+    <item id="recommend-1" title="最近播放" actionId="history" group="我的与设置" image="@drawable/home_history" imageAsBackground="true" />
+    <item id="recommend-2" title="收藏" actionId="favorites" group="我的与设置" image="@drawable/home_favorites" imageAsBackground="true" />
+    <item id="recommend-3" title="检查更新" actionId="updates" group="我的与设置" image="@drawable/home_update" imageAsBackground="true" />
+</grid>

@@ -18,6 +18,7 @@ interface APIConfigSectionProps {
 }
 
 export interface APIConfigSectionRef {
+  focus: () => void;
   setInputValue: (value: string) => void;
 }
 
@@ -37,6 +38,7 @@ export const APIConfigSection = forwardRef<APIConfigSectionRef, APIConfigSection
     };
 
     useImperativeHandle(ref, () => ({
+      focus: () => inputRef.current?.focus(),
       setInputValue: (value: string) => {
         setApiBaseUrl(value);
         onChanged();

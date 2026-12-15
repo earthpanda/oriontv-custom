@@ -5,7 +5,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
 import { api } from "@/services/api";
 import VideoCard from "@/components/VideoCard";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Search, Settings, LogOut, Heart } from "lucide-react-native";
 import { StyledButton } from "@/components/StyledButton";
 import useHomeStore, { RowItem, Category } from "@/stores/homeStore";
@@ -18,9 +18,17 @@ import { useApiConfig, getApiConfigErrorMessage } from "@/hooks/useApiConfig";
 import { Colors } from "@/constants/Colors";
 
 const LOAD_MORE_THRESHOLD = 200;
+const categoryTitles: Readonly<Record<string, string>> = {
+  series: "电视剧",
+  films: "电影",
+  popular: "热门剧集",
+  top250: "豆瓣 Top250",
+  history: "最近播放",
+};
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { category, launch } = useLocalSearchParams<{ category?: string; launch?: string }>();
   const colorScheme = "dark";
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -46,6 +54,18 @@ export default function HomeScreen() {
   } = useHomeStore();
   const { isLoggedIn, logout } = useAuthStore();
   const apiConfigStatus = useApiConfig();
+  const openedCategory = useRef<string>();
+
+  useFocusEffect(useCallback(() => {
+    if (!category || !Object.hasOwn(categoryTitles, category)) return;
+    const target = categories.find(item => item.title === categoryTitles[category]);
+    if (!target) return;
+    const key = `${category}:${launch ?? ""}`;
+    if (openedCategory.current === key) return;
+    openedCategory.current = key;
+    setSelectedTag(null);
+    selectCategory(target);
+  }, [categories, category, launch, selectCategory]));
 
   useFocusEffect(
     useCallback(() => {
@@ -187,7 +207,7 @@ export default function HomeScreen() {
   };
 
   // 检查是否需要显示API配置提示
-  const shouldShowApiConfig = apiConfigStatus.needsConfiguration && selectedCategory && !selectedCategory.tags;
+  const shouldShowApiConfig = apiConfigStatus.needsConfiguration && selectedCategory;
 
   // TV端和平板端的顶部导航
   const renderHeader = () => {

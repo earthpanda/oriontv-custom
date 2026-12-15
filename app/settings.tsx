@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { View, StyleSheet, Alert, Platform } from "react-native";
 import { useTVEventHandler } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -35,6 +36,7 @@ function isSectionItem(
 }
 
 export default function SettingsScreen() {
+  const { section, launch } = useLocalSearchParams<{ section?: string; launch?: string }>();
   const { loadSettings, saveSettings, setApiBaseUrl, setM3uUrl } = useSettingsStore();
   const { lastMessage, targetPage, clearMessage } = useRemoteControlStore();
   const backgroundColor = useThemeColor({}, "background");
@@ -53,6 +55,14 @@ export default function SettingsScreen() {
   const saveButtonRef = useRef<any>(null);
   const apiSectionRef = useRef<any>(null);
   const liveStreamSectionRef = useRef<any>(null);
+
+  useFocusEffect(React.useCallback(() => {
+    const frame = requestAnimationFrame(() => {
+      if (section === "api") apiSectionRef.current?.focus();
+      if (section === "livestream") liveStreamSectionRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [launch, section]));
 
   useEffect(() => {
     loadSettings();
@@ -199,12 +209,15 @@ export default function SettingsScreen() {
       key: "livestream",
     },
     Platform.OS === "android" && {
-      component: <UpdateSection />,
+      component: <UpdateSection preferredFocus={section === "update"} />,
       key: "update",
     },
   ] as const; // 把每个对象都当作字面量保留
   /** 这里得到的 sections 已经是 SectionItem[]（没有 false） */
   const sections: SectionItem[] = rawSections.filter(isSectionItem);
+  const visibleSections = section === "update"
+    ? sections.filter(item => item.key === "update")
+    : sections;
 
 
   // TV遥控器事件处理 - 仅在TV设备上启用
@@ -213,9 +226,9 @@ export default function SettingsScreen() {
       if (deviceType !== "tv") return;
 
       if (event.eventType === "down") {
-        const nextIndex = Math.min(currentFocusIndex + 1, sections.length);
+        const nextIndex = Math.min(currentFocusIndex + 1, visibleSections.length);
         setCurrentFocusIndex(nextIndex);
-        if (nextIndex === sections.length) {
+        if (nextIndex === visibleSections.length) {
           saveButtonRef.current?.focus();
         }
       } else if (event.eventType === "up") {
@@ -223,7 +236,7 @@ export default function SettingsScreen() {
         setCurrentFocusIndex(prevIndex);
       }
     },
-    [currentFocusIndex, sections.length, deviceType]
+    [currentFocusIndex, visibleSections.length, deviceType]
   );
 
   useTVEventHandler(deviceType === "tv" ? handleTVEvent : () => { });
@@ -264,7 +277,7 @@ export default function SettingsScreen() {
           />
         </View> */}
         <View style={dynamicStyles.scrollView}>
-          {sections.map(item => (
+          {visibleSections.map(item => (
             // 必须把 key 放在最外层的 View 上
             <View key={item.key} style={dynamicStyles.itemWrapper}>
               {item.component}
@@ -272,7 +285,7 @@ export default function SettingsScreen() {
           ))}
         </View>
 
-        <View style={dynamicStyles.footer}>
+        {section !== "update" && <View style={dynamicStyles.footer}>
           <StyledButton
             text={isLoading ? "保存中..." : "保存设置"}
             onPress={handleSave}
@@ -280,7 +293,7 @@ export default function SettingsScreen() {
             disabled={!hasChanges || isLoading}
             style={[dynamicStyles.saveButton, (!hasChanges || isLoading) && dynamicStyles.disabledButton]}
           />
-        </View>
+        </View>}
       </ThemedView>
     </KeyboardAwareScrollView>
     // </KeyboardAvoidingView>

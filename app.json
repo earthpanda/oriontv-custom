@@ -24,17 +24,18 @@
           },
           "android": {
             "newArchEnabled": false,
-            "enableProguardInReleaseBuilds": true,
-            "enableShrinkResourcesInReleaseBuilds": true
+            "enableProguardInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
           }
         }
       ],
-      "expo-router"
+      "expo-router",
+      "./native-integration/withAndroidHome"
     ],
     "experiments": {
       "typedRoutes": true
     },
-    "name": "OrionTV",
+    "name": "OrionTV 定制版",
     "slug": "OrionTV",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
@@ -44,6 +45,7 @@
     ],
     "android": {
       "package": "com.oriontv",
+      "versionCode": 2,
       "usesCleartextTraffic": true,
       "hardwareAcceleration": true,
       "networkSecurityConfig": "@xml/network_security_config",

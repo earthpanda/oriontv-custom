@@ -3,7 +3,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { Platform, View, StyleSheet } from "react-native";
+import { NativeModules, Platform, View, StyleSheet } from "react-native";
 import Toast from "react-native-toast-message";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -11,9 +11,6 @@ import { useSettingsStore } from "@/stores/settingsStore";
 import { useRemoteControlStore } from "@/stores/remoteControlStore";
 import LoginModal from "@/components/LoginModal";
 import useAuthStore from "@/stores/authStore";
-import { useUpdateStore, initUpdateStore } from "@/stores/updateStore";
-import { UpdateModal } from "@/components/UpdateModal";
-import { UPDATE_CONFIG } from "@/constants/UpdateConfig";
 import { useResponsiveLayout } from "@/hooks/useResponsiveLayout";
 import Logger from '@/utils/Logger';
 
@@ -30,7 +27,6 @@ export default function RootLayout() {
   const { loadSettings, remoteInputEnabled, apiBaseUrl } = useSettingsStore();
   const { startServer, stopServer } = useRemoteControlStore();
   const { checkLoginStatus } = useAuthStore();
-  const { checkForUpdate, lastCheckTime } = useUpdateStore();
   const responsiveConfig = useResponsiveLayout();
 
   useEffect(() => {
@@ -38,8 +34,11 @@ export default function RootLayout() {
       await loadSettings();
     };
     initializeApp();
-    initUpdateStore(); // 初始化更新存储
   }, [loadSettings]);
+
+  useEffect(() => {
+    if (Platform.OS === "android") void NativeModules.OrionAppUpdate;
+  }, []);
 
   useEffect(() => {
     if (apiBaseUrl) {
@@ -55,17 +54,6 @@ export default function RootLayout() {
       }
     }
   }, [loaded, error]);
-
-  // 检查更新
-  useEffect(() => {
-    if (loaded && UPDATE_CONFIG.AUTO_CHECK && Platform.OS === 'android') {
-      // 检查是否需要自动检查更新
-      const shouldCheck = Date.now() - lastCheckTime > UPDATE_CONFIG.CHECK_INTERVAL;
-      if (shouldCheck) {
-        checkForUpdate(true); // 静默检查
-      }
-    }
-  }, [loaded, lastCheckTime, checkForUpdate]);
 
   useEffect(() => {
     // 只有在非手机端才启动远程控制服务器
@@ -97,7 +85,6 @@ export default function RootLayout() {
         </View>
         <Toast />
         <LoginModal />
-        <UpdateModal />
       </ThemeProvider>
     </SafeAreaProvider>
   );
